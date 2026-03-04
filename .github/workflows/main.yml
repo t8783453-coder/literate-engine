@@ -1,150 +1,143 @@
+hase: RDP
 
+workflow dispatch
 
-name RDP (1).txt
+secure-rop:
 
-content://media/external/downlo
+runs-an: windows-latest
 
-on workflow dispatch:
+timeout minutes: 3000
 
-Jobs: secure-rdp:
+steps: name: Configure Core RDF Settings
 
-runs-on: windows-latest
+snable Remote Desktop and isahle network Level Authentication (if needed) Set-ItemProperty Path HELE System\CurrentControlSet\Control\Terminal server
 
-timeout-minutes 3600
+Nowe DemyTSConnections Value Force
 
-steps:
+Set-ItamProperty Path "HKLM "HKLM\System\CurrentControlSet\Controllfarminal ServervietnStations RDP-Tcp
 
-name: Configure Core RDP Settings
+Name "UserAuthentication" ValueForce
 
-run #Enable Remote Desktop and disable Network Level Authentication (if needed)
+Set-ItemProperty Path HELM System\CurrentControlSet\ControlsTermanel Server Vanstations RDP-Top Name SecurityLayer Value -Force
 
-Set-ItemProperty -Path "HKLM\System\CurrentControlSet\Control\Terminal Server
+Renove any existing rule with the same name to avoid duplication
 
--Name "DenyTSConnections Value 0-Force Set-ItemProperty Path HKLM\System\CurrentControlSet\Control\Terminal Server\WinStations\ROP-Tcp -Name "UserAuthentication Value 0 Force
+netsh advfirewall firenall delete rule nane RDP-Taliscale"
 
-Set-ItemProperty Path HKLM: \System\CurrentControlSet\Control\Terminal Server \WinStations\ROP-Top
+For testing, allow any incoming connection on port 3109
 
--Name "SecurityLayer" -Value 0-Force
+netsh advfirewall firecall add rule name "RDP-Tallscale" dir-in actionvallow protocol TCP localport-3349
 
-#Remove any existing rule with the same name to avoid duplication netsh advfirewall firewall delete rule name "RDP-Taliscale"
+(Optional) Restart the Renate Desktop service to ensure changes take effect
 
-#For testing, allow any incoming connection on port 3389
+Restart-Service Name TernService Force
 
-netsh advfirewall firewall add rule name="ROP-Tailscale dir-in action=allow protocol-7CP localport-3389.
+name: Create ROP User with Secure Passwort
 
-#(Optional) Restart the Renote Desktop service to ensure changes take effect
+Icharset
 
-Restart-Service Name Teraservice -Force
+Upper
 
-name: Create RDP User with Secure Password
+Add-Type AssemblyName Systen Security
 
-run:
+[char[]](03-903
 
-Add Type AssenblyName Systen. Security Scharset=e
+Lover
 
-[char[]] (65..90)
+char[]] (97.122)
 
-[char[]] (97..122)
+Number char (48.57)
 
-Upper NA-Z Loser #
+(char(347) [char[] (5864)
 
-Number [char[]] (48.57) 40-9
+Special
 
-Special ([char[]] (33.47) [char[]](58.64)+
+[char[]](91..90) (char()] (123.120)) Special characters
 
-[char) (91.98) (char[]] (123..126)) # Special characters
+GrauPassword)
 
-SrawPassword()
+SrawPassword scharset upper bet-Random Count 4
 
-SrawPassword $charSet. Upper Get-Randon -Count 4 Get-Randon-Count 4
+GrasPassword Scharset fusher Get-Random Count a
 
-SrawPassword $charset.Loser SrawPassword $charSet. Number Get-Random Count 4
+Set Upper 4 SramPassword ScharSet.Lower Get-Random Count
 
-SrawPassword $charset. Special | Get-Random Count 4
+AZ
 
-Spassword-join (SranPassword Sort-Object (Get-Random))
+Tramfassword ScharSet Special Get-Randue Count 4
 
-$ securePass ConvertTo-SecureString Spassword AsPlainText Force
+ConvertTo-SecureString Spassword AsPlainText Force New Localiser Name RDP Password securePass AccounthaverExpires
 
-New-LocalUser Name "RDP" -Password SsecurePass -AccountNeverExpires.
+Spassword-Join WanPasswced Surt-Object (Get-Random) IsecurePass
 
-Add-LocalGroupMember -Group "Administrators" Menber "RDP"
+Add-LocalGroupMenber Group "Administrators Menber "AD
 
-Add-LocalGroupMeniber Group "Renote Desktop Users -Menher "ROP
+Add-LocalGroupMester Group "Remote Desktop Users Member EDP
 
-echo "ROP CREDS-User: RDP Password $password" Senv:GITHUB ENV
+echo "ROP CREDSKUser: ROP Password Spassword tenv: GITHUB ENV
 
-if (not (Get-LocalUser Name "RDP")) {
+if (not (Der-Loealuser -hane "ROP")
 
-Write-Error "User creation failed"
+Write Error "User creation failed" exit 1
 
-exit 1
+name: Install Taliscale
 
-na Install Tailscale
+https://pkgs.tollscale.com/stable/taslscole-setup-1.82.0-am004.1 SinstallerPath "SenviTEMPitaliscale.msi
 
-run: StsUrl "https://pkgs.tailscale.com/stable/tallscale-setup-1.82.0-amd64.msi
+Immoks Nubilequest star OutFile BinstallerPath
 
-$installerPath "Senv: TEMP\taliscale.msi"
+Start-Process msiexec.exe -ArgumentList "/3", ""SinstallerPath", "quiet", "morestart" -walt Kesove-Item SinstallerPath Force
 
-Invoke-WebRequest Uri StsUri -OutFile $installerPath
+name: Establish Tailscale Connection
 
-Start-Process msiexet.exe ArgumentList "i", ""$installerPath"", "/quiet", "/norestart Wail Renove-Iten SiristallerPath -Force
+& "Senv ProgramFiles\Tallscalestetiscale.exe" up authkeyw secrets.TAILSCALE AUTH KEY)hestrateg
 
-ame: Establish Taliscale Connection
+runner-Sen:GITHUB RUN 20
 
-"Seny:ProgramFiles\Taliscale\tailscale.exe" up-authkey-$((secrets TAILSCALE_AUTH_KEY }}-hostname-gh--Seny: GITHUB RUN ID
+run #Bring up Tarlscale with the provided auth key and set a unique hostname
 
-Bring up Tailscale with the provided auth key and set a unique hostnane
+#west for Tailscale to assign an IP
 
-#Wait for Tailscale to assign an IP
+STEIP Soull
 
-StsIP Snull
+fretries
+
+while (-not stsTP and Bretries -t 10) (
+
+SSTP "Senv ProgramFiles\Taliscalestaliscale.exe" ip 4
+
+Start-Sleep -Seconds 3
 
 Sretries
 
-while (-not $tsIP and Sretries -it 10) ( StsIP & "Senv: ProgramFiles\Taliscale\taiiscale.exe" 1p -4
+if (not SESIP)(
 
-Start-Sleep -Seconds 5 3retries++
+wite-Error "Taliscale IP not assigned. Exiting."
 
-Write-Error "Taliscale IP not assigned. Exiting."
+echo "TAILSCALE TP-SSTP senv GITHUB EN
 
-exit 1
+same: Verity RDP Accessibility
 
-if (not StsIP) {
+write-Host Taliscals IP: SANTAILSCALE IP
 
-}
+test connectivity using Test-NetConnection against the Tallscale IP on port 3389 StestResult Test-SetConnection-C Test-SetConnection -Computerhane Senv: TAILSCALE TP-Part 3319 if
 
-echo "TAILSCALE_IP-StsIP" >> $env:GITHUB_ENV
+(not StestResult. TopTestSucceeded) ( write-Error "TCP connection to RDP port 3329 failed exit
 
-name: Verify RDP Accessibility. run:
+Write-Rist "TCP connectivity successfull
 
-Write-Host "Taliscale IP Senv: TAILSCALE IP"
+name: Maintain Connection
 
-#Test connectivity using Test-NetConnection against the Tailscale IP on port 3389
+Write-Host ROP ACCESS
 
-StestResult Test-NetConnection ComputerName Senv: TAILSCALE IP Port 3389
+Write-Most Address Senv TAILSCALE IP
 
-if (-not StestResult.TopTestSucceeded) ( Write Error "TCP connection to RDP port 3389 failed" exit 1
+Write-Host
 
-write-Host "TCP connectivity successful!"
+Write-Host "Username: RDP Write-Host "Password: $(echo Senv RDP CREDS)
 
-name: Maintain Connection.
-
-run:
-
-write-Host "Address. Senv: TAILSCALE IP"
-
-write-Host "Username: RDP"
-
-write Host "n RDP ACCESS
-
-write-Host "Password: $(echo $env: ROP CREDS) Krite-Host
-
-'n
-
-#Keep runner active indefinitely (or until manually cancelled)
-
-shile ($true) { Write-Host "[$(Get-Date)] RDP Active Use Ctrl+C in workflow to terminate"
+keep runner active indefinitely (or until manually cancelled] while (Strue) (
 
 Start-Sleep -Seconds 300
 
+write-Host "[(Get-Date)) RDP Active Use Ctrl+C in workflow to terminate
